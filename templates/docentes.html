@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Docente - Progreso</title>
+    <style>
+        body {
+            font-family: Segoe UI, Arial;
+            max-width: 1000px;
+            margin: 20px auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Panel Docente</h1>
+    <p>Resumen por alumno</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Alumno</th>
+                <th>Intentos</th>
+                <th>Aciertos</th>
+                <th>Exactitud</th>
+                <th>Lecciones completadas</th>
+                <th>Última actividad</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+            <tr>
+                <td>{{r.name}}</td>
+                <td>{{r.attempts}}</td>
+                <td>{{r.corrects}}</td>
+                <td>{{r.accuracy}}%</td>
+                <td>{{r.completed}}</td>
+                <td>{{r.last_activity or '—'}}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><a href="/">Volver</a></p>
+</body>
+
+</html>

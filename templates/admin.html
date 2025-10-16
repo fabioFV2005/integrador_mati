@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+</head>
+
+<body>
+    <h1>Admin</h1>
+    <h3>Crear usuario</h3>
+    <form method="POST" action="/admin/create_user">
+        <input name="username" placeholder="username"><input name="full_name" placeholder="Nombre"><select name="role">
+            <option>student</option>
+            <option>teacher</option>
+        </select><input name="password" placeholder="pwd"><button type="submit">Crear</button>
+    </form>
+
+    <h3>Crear dispositivo</h3>
+    <form method="POST" action="/admin/create_device">
+        <input name="device_id" placeholder="device_3"><input name="name" placeholder="Teclado"><button
+            type="submit">Crear</button>
+    </form>
+
+    <h3>Asignar dispositivo</h3>
+    <form method="POST" action="/admin/assign">
+        <select name="device_id">
+            {% for d in devices %}
+            <option value="{{d.id}}">{{d.id}} — {{d.name}}</option>
+            {% endfor %}
+        </select>
+        <select name="user_id">
+            <option value="">-- ninguna --</option>
+            {% for u in users %}
+            <option value="{{u.id}}">{{u.full_name}} ({{u.username}})</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Asignar</button>
+    </form>
+
+    <h3>Usuarios</h3>
+    <ul>{% for u in users %}<li>{{u.full_name}} — {{u.username}} ({{u.role}})</li>{% endfor %}</ul>
+    <h3>Dispositivos</h3>
+    <ul>{% for d in devices %}<li>{{d.id}} — {{d.name}} — asignado a {{d.assigned_user_id}}</li>{% endfor %}</ul>
+
+    <p><a href="/">Volver</a></p>
+</body>
+
+</html>

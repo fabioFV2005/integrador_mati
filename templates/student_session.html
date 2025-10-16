@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sesión de Práctica - Sistema Braille</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d3748;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .session-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        #prompt {
+            font-size: 1.8rem;
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            border-radius: 10px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-section {
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        #answer {
+            font-size: 1.4rem;
+            padding: 15px;
+            width: 100%;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        #answer:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        #send {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        #send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        #skip {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+        }
+
+        #skip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(237, 137, 54, 0.4);
+        }
+
+        #next-lesson-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: none;
+            margin-top: 20px;
+        }
+
+        #next-lesson-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 1.2rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .correct {
+            background: linear-gradient(135deg, #c6f6d5, #9ae6b4);
+            color: #22543d;
+        }
+
+        .incorrect {
+            background: linear-gradient(135deg, #fed7d7, #feb2b2);
+            color: #742a2a;
+        }
+
+        #meta {
+            margin-top: 15px;
+            padding: 12px;
+            background: #edf2f7;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .audio-toggle {
+            padding: 10px 15px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .audio-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border-radius: 50px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Modo alto contraste */
+        @media (prefers-contrast: high) {
+            .card {
+                border: 2px solid #000;
+            }
+
+            #answer {
+                border: 2px solid #000;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            #prompt {
+                font-size: 1.5rem;
+                padding: 15px;
+            }
+
+            button {
+                flex: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="session-header">
+            <h1 role="heading" aria-level="1">📝 Sesión de Práctica</h1>
+        </div>
+
+        <div class="card" role="region" aria-label="Ejercicio actual">
+            <div id="prompt" aria-live="polite" aria-atomic="true">Cargando...</div>
+
+            <div class="input-section">
+                <label for="answer">Tu respuesta:</label>
+                <input id="answer" autocomplete="off" aria-label="Escribe tu respuesta" />
+                
+                <div class="buttons">
+                    <button id="send" aria-label="Enviar respuesta">Enviar ✅</button>
+                    <button id="skip" aria-label="Saltar ejercicio">Saltar ⏭️</button>
+                </div>
+                
+                <button id="next-lesson-btn" aria-label="Ir a la siguiente lección">Siguiente Lección →</button>
+            </div>
+
+            <div id="feedback" aria-live="assertive" aria-atomic="true"></div>
+            <div id="meta" aria-live="polite"></div>
+        </div>
+
+        <div class="audio-controls">
+            <button class="audio-toggle" id="toggle-audio" aria-pressed="true">🔊 Silenciar Audio</button>
+            <div class="audio-indicator" id="audio-indicator">
+                <span class="icon">🔊</span>
+                <span>Audio activo</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SESSION_ID = "{{session_id}}";
+        let audioEnabled = true;
+        let currentPrompt = "";
+        let isSpeaking = false;
+
+        // Función para hablar texto
+        function speak(text, onEnd) {
+            if (!audioEnabled) {
+                if (onEnd) onEnd();
+                return;
+            }
+            
+            // Si ya está hablando, cancelar primero
+            if (isSpeaking) {
+                window.speechSynthesis.cancel();
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 0.9;
+            
+            // Buscar voz en español
+            const voices = window.speechSynthesis.getVoices();
+            const spanishVoice = voices.find(voice => voice.lang.includes('es'));
+            if (spanishVoice) {
+                utterance.voice = spanishVoice;
+            }
+            
+            // Mostrar indicador de audio
+            const audioIndicator = document.getElementById('audio-indicator');
+            audioIndicator.style.display = 'inline-flex';
+            
+            utterance.onstart = function() {
+                isSpeaking = true;
+            };
+            
+            utterance.onend = function() {
+                isSpeaking = false;
+                audioIndicator.style.display = 'none';
+                if (onEnd) onEnd();
+            };
+            
+            utterance.onerror = function() {
+                isSpeaking = false;
+                audioIndicator.style.display = 'none';
+                if (onEnd) onEnd();
+            };
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Alternar audio
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            const toggleButton = document.getElementById('toggle-audio');
+            
+            if (audioEnabled) {
+                toggleButton.textContent = '🔊 Silenciar Audio';
+                toggleButton.setAttribute('aria-pressed', 'true');
+                speak("Audio activado");
+            } else {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+                toggleButton.textContent = '🔈 Activar Audio';
+                toggleButton.setAttribute('aria-pressed', 'false');
+                document.getElementById('audio-indicator').style.display = 'none';
+            }
+        }
+
+        // Cargar un nuevo ejercicio
+        async function loadPrompt() {
+            const response = await fetch("/api/session_prompt/" + SESSION_ID);
+            const data = await response.json();
+            
+            if (data.finished) {
+                document.getElementById("prompt").innerText = "¡Práctica completada! 🎉";
+                document.getElementById("feedback").innerText = "Has terminado la práctica. Puedes pasar a la siguiente o descansar.";
+                document.getElementById("feedback").className = "correct";
+                document.getElementById("meta").innerText = "";
+                
+                if (data.next_lesson) {
+                    const nextButton = document.getElementById("next-lesson-btn");
+                    nextButton.style.display = "block";
+                    nextButton.onclick = () => {
+                        window.location = "/start/" + data.user_id + "/" + data.next_lesson;
+                    };
+                }
+                
+                speak("¡Felicidades! Has completado la práctica. " + 
+                      (data.next_lesson ? "Puedes continuar con la siguiente lección." : "No hay más lecciones por ahora."));
+                return;
+            }
+            
+            currentPrompt = data.prompt;
+            document.getElementById("prompt").innerText = data.prompt;
+            document.getElementById("meta").innerText = "Intentos: " + (data.attempts || 0) + " / " + (data.max_attempts || 3) + " · Puntos: " + (data.score || 0);
+            document.getElementById("feedback").innerText = "";
+            document.getElementById("feedback").className = "";
+            
+            setTimeout(() => {
+                speak("Escribe: " + data.prompt);
+            }, 300);
+            
+            document.getElementById("answer").focus();
+        }
+
+        // Enviar respuesta
+        async function submitAnswer() {
+            const answer = document.getElementById("answer").value.trim().toLowerCase();
+            if (!answer) return;
+            
+            const response = await fetch("/api/submit/" + SESSION_ID, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ answer: answer })
+            });
+            
+            const data = await response.json();
+            const feedbackElement = document.getElementById("feedback");
+            
+            if (data.correct) {
+                feedbackElement.innerText = data.finished ? "Correcto · Práctica completada 🎉" : "Correcto ✅";
+                feedbackElement.className = "correct";
+                
+                if (data.finished) {
+                    speak("¡Correcto! " + (data.finished ? "Has completado la práctica. ¡Felicidades!" : ""));
+                } else {
+                    speak("¡Correcto! Muy bien hecho.");
+                }
+                
+                document.getElementById("answer").value = "";
+                setTimeout(loadPrompt, 2000);
+            } else {
+                let feedbackText = "Incorrecto ❌";
+                if (data.hint) feedbackText += " · Pista: " + data.hint;
+                
+                feedbackElement.innerText = feedbackText;
+                feedbackElement.className = "incorrect";
+                
+                let speechText = "Incorrecto. ";
+                if (data.hint) speechText += "Pista: " + data.hint + ". ";
+                speechText += "Intenta nuevamente.";
+                speak(speechText, () => {
+                    document.getElementById("answer").value = "";
+                    setTimeout(loadPrompt, 1000);
+                });
+            }
+        }
+        async function skipPrompt() {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+            await fetch("/api/skip/" + SESSION_ID, { method: "POST" });
+            document.getElementById('audio-indicator').style.display = 'none';
+            setTimeout(loadPrompt, 300);
+        }
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                submitAnswer();
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                skipPrompt();
+            } else if (e.key === "s" || e.key === "S") {
+                e.preventDefault();
+                toggleAudio();
+            } else if (e.key === "r" || e.key === "R") {
+                e.preventDefault();
+                speak("Repitiendo: " + currentPrompt);
+            }
+        });
+
+        window.onload = () => {
+            document.getElementById("answer").focus();
+            document.getElementById("send").onclick = submitAnswer;
+            document.getElementById("skip").onclick = skipPrompt;
+            document.getElementById("toggle-audio").onclick = toggleAudio;
+           
+            setTimeout(loadPrompt, 500);
+        };
+    </script>
+</body>
+
+</html>
